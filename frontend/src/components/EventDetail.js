@@ -70,14 +70,21 @@ export default function EventDetail({ user }) {
   };
 
   const handleDelete = async () => {
+    console.log('Delete button clicked for event:', id);
     if (window.confirm('Are you sure you want to delete this event?')) {
+      console.log('User confirmed deletion');
       try {
-        await axios.delete(`${API}/events/${id}`);
+        console.log('Sending delete request to:', `${API}/events/${id}`);
+        const response = await axios.delete(`${API}/events/${id}`);
+        console.log('Delete response:', response);
+        alert('Event deleted successfully!');
         navigate('/events');
       } catch (error) {
         console.error('Error deleting event:', error);
-        alert('Failed to delete event');
+        alert(`Failed to delete event: ${error.response?.data?.detail || error.message}`);
       }
+    } else {
+      console.log('User cancelled deletion');
     }
   };
 
