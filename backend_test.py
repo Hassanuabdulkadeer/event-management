@@ -558,7 +558,7 @@ class EventManagementAPITester:
         try:
             self.test_user_registration_and_login()
             self.test_user_info()
-            self.test_event_management()
+            self.test_event_management()  # This now includes deletion tests
             self.test_participant_management()
             self.test_dashboard_stats()
             self.test_unauthorized_access()
