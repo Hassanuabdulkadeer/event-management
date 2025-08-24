@@ -8,7 +8,8 @@ import {
   Clock,
   Plus,
   ArrowRight,
-  Activity
+  Activity,
+  QrCode
 } from 'lucide-react';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
