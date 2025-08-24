@@ -108,13 +108,6 @@ export default function EventDetail({ user }) {
   };
 
   const canEditEvent = () => {
-    console.log('canEditEvent check:', {
-      userRole: user.role,
-      userId: user.id,
-      eventHostId: event?.host_id,
-      isAdmin: user.role === 'admin',
-      isHostStaff: user.role === 'staff' && event?.host_id === user.id
-    });
     return user.role === 'admin' || (user.role === 'staff' && event?.host_id === user.id);
   };
 
