@@ -232,7 +232,7 @@ class EventManagementAPITester:
             "capacity": 50
         }
         
-        self.run_test(
+        success, response = self.run_test(
             "Create Event (Staff)",
             "POST",
             "events",
@@ -241,6 +241,12 @@ class EventManagementAPITester:
             self.staff_token,
             description="Staff creates a new event"
         )
+        
+        # Store staff event ID for deletion tests
+        staff_event_id = None
+        if success and 'id' in response:
+            staff_event_id = response['id']
+            print(f"   🎯 Staff event created with ID: {staff_event_id}")
         
         # Test event creation by participant (should fail)
         self.run_test(
@@ -289,6 +295,9 @@ class EventManagementAPITester:
                 self.admin_token,
                 description="Update event details"
             )
+        
+        # Test event deletion functionality
+        self.test_event_deletion(staff_event_id)
 
     def test_participant_management(self):
         """Test participant registration and management"""
