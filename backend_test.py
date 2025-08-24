@@ -377,7 +377,121 @@ class EventManagementAPITester:
                     description="Check-in participant to event"
                 )
 
-    def test_dashboard_stats(self):
+    def test_event_deletion(self, staff_event_id):
+        """Test event deletion functionality specifically"""
+        print("\n" + "="*60)
+        print("🗑️  TESTING EVENT DELETION FUNCTIONALITY")
+        print("="*60)
+        
+        # Create a specific deletable event for testing
+        deletable_event_data = {
+            "title": "🗑️ DELETABLE EVENT - Test Delete",
+            "description": "This event is specifically created for testing deletion functionality",
+            "date": (datetime.now() + timedelta(days=7)).isoformat(),
+            "venue": "Test Deletion Venue",
+            "capacity": 25
+        }
+        
+        success, response = self.run_test(
+            "Create Deletable Event (Admin)",
+            "POST",
+            "events",
+            200,
+            deletable_event_data,
+            self.admin_token,
+            description="Create event specifically for deletion testing"
+        )
+        
+        deletable_event_id = None
+        if success and 'id' in response:
+            deletable_event_id = response['id']
+            print(f"   🎯 Deletable event created with ID: {deletable_event_id}")
+        
+        # Test 1: Admin can delete any event
+        if deletable_event_id:
+            self.run_test(
+                "Delete Event (Admin)",
+                "DELETE",
+                f"events/{deletable_event_id}",
+                200,
+                token=self.admin_token,
+                description="Admin deletes event - should succeed"
+            )
+            
+            # Verify event is marked as inactive (should return 404)
+            self.run_test(
+                "Verify Event Deleted",
+                "GET",
+                f"events/{deletable_event_id}",
+                404,
+                token=self.admin_token,
+                description="Deleted event should not be accessible"
+            )
+        
+        # Test 2: Staff can delete their own events
+        if staff_event_id:
+            self.run_test(
+                "Delete Own Event (Staff)",
+                "DELETE",
+                f"events/{staff_event_id}",
+                200,
+                token=self.staff_token,
+                description="Staff deletes their own event - should succeed"
+            )
+            
+            # Verify staff event is deleted
+            self.run_test(
+                "Verify Staff Event Deleted",
+                "GET",
+                f"events/{staff_event_id}",
+                404,
+                token=self.staff_token,
+                description="Staff's deleted event should not be accessible"
+            )
+        
+        # Test 3: Staff cannot delete admin's events
+        if self.test_event_id:
+            self.run_test(
+                "Delete Admin Event (Staff - Should Fail)",
+                "DELETE",
+                f"events/{self.test_event_id}",
+                403,
+                token=self.staff_token,
+                description="Staff tries to delete admin's event - should be forbidden"
+            )
+        
+        # Test 4: Participant cannot delete any events
+        if self.test_event_id:
+            self.run_test(
+                "Delete Event (Participant - Should Fail)",
+                "DELETE",
+                f"events/{self.test_event_id}",
+                403,
+                token=self.participant_token,
+                description="Participant tries to delete event - should be forbidden"
+            )
+        
+        # Test 5: Cannot delete non-existent event
+        fake_event_id = "non-existent-event-id"
+        self.run_test(
+            "Delete Non-existent Event",
+            "DELETE",
+            f"events/{fake_event_id}",
+            404,
+            token=self.admin_token,
+            description="Deleting non-existent event should return 404"
+        )
+        
+        # Test 6: Cannot delete without authentication
+        if self.test_event_id:
+            self.run_test(
+                "Delete Event Without Auth",
+                "DELETE",
+                f"events/{self.test_event_id}",
+                401,
+                description="Deleting event without authentication should fail"
+            )
+
         """Test dashboard statistics"""
         print("\n" + "="*60)
         print("📊 TESTING DASHBOARD STATISTICS")
